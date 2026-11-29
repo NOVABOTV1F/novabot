@@ -135,11 +135,7 @@ export default function HomePage() {
   const sendMessage = async (text?: string) => {
     const content = (text ?? input).trim();
     if (!content || isGenerating || !currentSession) return;
-    if (!settings.apiKey) {
-      setError("API Key belum diisi. Buka Settings dulu.");
-      setView("settings");
-      return;
-    }
+    // API Key ada di server (Vercel env API_KEY). User tidak perlu isi.
 
     setError(null);
     setInput("");
@@ -564,7 +560,7 @@ export default function HomePage() {
             onBack={() => setView("chat")}
             onTest={async () => {
               const ok = await testConnection(settings);
-              setError(ok ? null : "Gagal terhubung. Cek API Key & Base URL.");
+              setError(ok ? null : "Gagal terhubung. Cek API_KEY di Vercel.");
               if (ok) alert("✅ Koneksi berhasil!");
             }}
             onClearHistory={() => {
@@ -630,8 +626,6 @@ function SettingsView({
   onTest: () => void;
   onClearHistory: () => void;
 }) {
-  const [showKey, setShowKey] = useState(false);
-
   return (
     <div className="flex-1 overflow-y-auto p-4 max-w-2xl mx-auto w-full">
       <div className="flex items-center gap-3 mb-6">
@@ -640,32 +634,11 @@ function SettingsView({
       </div>
 
       <section className="mb-8">
-        <h2 className="text-xs uppercase tracking-wider text-gray-500 mb-3">API Configuration</h2>
-        <label className="block text-sm mb-1">API Key</label>
-        <div className="flex gap-2 mb-3">
-          <input
-            type={showKey ? "text" : "password"}
-            value={settings.apiKey}
-            onChange={(e) => updateSetting("apiKey", e.target.value)}
-            className="flex-1 bg-surface-light rounded-xl px-4 py-2.5 outline-none focus:ring-1 focus:ring-primary/50"
-            placeholder="sk-..."
-          />
-          <button onClick={() => setShowKey(!showKey)} className="px-3 bg-surface-light rounded-xl text-sm">
-            {showKey ? "Hide" : "Show"}
-          </button>
-        </div>
-        <label className="block text-sm mb-1">Base URL</label>
-        <input
-          value={settings.baseUrl}
-          onChange={(e) => updateSetting("baseUrl", e.target.value)}
-          className="w-full bg-surface-light rounded-xl px-4 py-2.5 mb-3 outline-none focus:ring-1 focus:ring-primary/50"
-        />
-        <label className="block text-sm mb-1">Model</label>
-        <input
-          value={settings.model}
-          onChange={(e) => updateSetting("model", e.target.value)}
-          className="w-full bg-surface-light rounded-xl px-4 py-2.5 mb-3 outline-none focus:ring-1 focus:ring-primary/50"
-        />
+        <h2 className="text-xs uppercase tracking-wider text-gray-500 mb-3">API (Server)</h2>
+        <p className="text-sm text-gray-400 mb-3">
+          API Key disimpan aman di Vercel (server). Semua user memakai key yang sama.
+          Ganti key setiap 7 hari di Vercel Dashboard → Environment Variables → API_KEY.
+        </p>
         <button
           onClick={onTest}
           className="w-full py-2.5 rounded-xl bg-primary/20 text-primary hover:bg-primary/30 transition"
@@ -859,7 +832,7 @@ function MusicView({
   );
 }
 
-function SlotsView({
+function StotsView({
   slots,
   onUpdate,
   onUse,
@@ -942,4 +915,8 @@ function SlotsView({
       )}
     </div>
   );
+}
+
+function SlotsView(props: any) {
+  return <StotsView {...props} />;
 }
