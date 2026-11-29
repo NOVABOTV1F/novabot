@@ -36,15 +36,10 @@ export interface MusicSlot {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  // Prioritas: env Vercel (NEXT_PUBLIC_API_KEY) → kosong (user isi di Settings)
-  apiKey:
-    (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_KEY) || "",
-  baseUrl:
-    (typeof process !== "undefined" && process.env.NEXT_PUBLIC_BASE_URL) ||
-    "https://dkey.my.id/v1",
-  model:
-    (typeof process !== "undefined" && process.env.NEXT_PUBLIC_MODEL) ||
-    "gpt-6-luna",
+  // API Key TIDAK disimpan di client. Key hanya di server (Vercel env API_KEY).
+  apiKey: "",
+  baseUrl: "https://dkey.my.id/v1",
+  model: "gpt-6-luna",
   aiName: "sad_ai",
   systemPrompt:
     "You are sad_ai, a helpful, intelligent, friendly, and professional AI assistant. Respond naturally, accurately, and clearly. Support Indonesian and English. Explain complex topics in understandable language. Never fabricate tool results or claim a feature worked when it did not.",

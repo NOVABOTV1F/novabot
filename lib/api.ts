@@ -1,12 +1,16 @@
 import { AppSettings } from "./types";
 
+/**
+ * Semua request chat lewat proxy server kita (/api/chat).
+ * API Key asli hanya ada di Environment Variables Vercel (server-side).
+ * Frontend tidak pernah memegang key → tidak bisa dicuri.
+ */
+
 export async function* streamChat(
   settings: AppSettings,
   messages: { role: string; content: string }[],
   signal?: AbortSignal
 ): AsyncGenerator<string> {
-  const url = `${settings.baseUrl.replace(/\/$/, "")}/chat/completions`;
-
   const body = {
     model: settings.model,
     messages: [
@@ -18,11 +22,10 @@ export async function* streamChat(
     max_tokens: settings.maxTokens,
   };
 
-  const res = await fetch(url, {
+  const res = await fetch("/api/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${settings.apiKey}`,
       Accept: "text/event-stream",
     },
     body: JSON.stringify(body),
@@ -30,13 +33,13 @@ export async function* streamChat(
   });
 
   if (!res.ok) {
-    const text = await res.text();
     let msg = `Error ${res.status}`;
-    if (res.status === 401) msg = "API Key tidak valid atau kadaluarsa.";
-    else if (res.status === 403) msg = "Akses ditolak.";
-    else if (res.status === 429) msg = "Terlalu banyak request. Coba lagi nanti.";
-    else if (res.status === 500) msg = "Server AI error.";
-    else msg = text || msg;
+    try {
+      const err = await res.json();
+      msg = err.error || msg;
+    } catch {
+      // ignore
+    }
     throw new Error(msg);
   }
 
@@ -67,7 +70,7 @@ export async function* streamChat(
           yield delta;
         }
       } catch {
-        // ignore
+        // ignore malformed chunk
       }
     }
   }
@@ -77,14 +80,9 @@ export async function nonStreamChat(
   settings: AppSettings,
   messages: { role: string; content: string }[]
 ): Promise<string> {
-  const url = `${settings.baseUrl.replace(/\/$/, "")}/chat/completions`;
-
-  const res = await fetch(url, {
+  const res = await fetch("/api/chat", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${settings.apiKey}`,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       model: settings.model,
       messages: [
@@ -98,17 +96,23 @@ export async function nonStreamChat(
   });
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `Error ${res.status}`);
+    let msg = `Error ${res.status}`;
+    try {
+      const err = await res.json();
+      msg = err.error || msg;
+    } catch {
+      // ignore
+    }
+    throw new Error(msg);
   }
 
   const json = await res.json();
   return json.choices?.[0]?.message?.content || "";
 }
 
-export async function testConnection(settings: AppSettings): Promise<boolean> {
+export async function testConnection(_settings: AppSettings): Promise<boolean> {
   try {
-    await nonStreamChat(settings, [
+    await nonStreamChat(_settings, [
       { role: "user", content: 'Balas hanya dengan kata "OK"' },
     ]);
     return true;

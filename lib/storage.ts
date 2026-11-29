@@ -10,16 +10,8 @@ export function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-
     const saved = JSON.parse(raw) as Partial<AppSettings>;
-    // Kalau user belum pernah isi API Key, pakai default dari env Vercel
-    const merged: AppSettings = { ...DEFAULT_SETTINGS, ...saved };
-    if (!merged.apiKey && DEFAULT_SETTINGS.apiKey) {
-      merged.apiKey = DEFAULT_SETTINGS.apiKey;
-    }
-    if (!merged.baseUrl) merged.baseUrl = DEFAULT_SETTINGS.baseUrl;
-    if (!merged.model) merged.model = DEFAULT_SETTINGS.model;
-    return merged;
+    return { ...DEFAULT_SETTINGS, ...saved };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
