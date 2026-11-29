@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 export const runtime = "edge"; // cepat di Vercel
 
 const DEFAULT_BASE = "https://dkey.my.id/v1";
-const DEFAULT_MODEL = "gpt-6-luna";
+const DEFAULT_MODEL = "dkey/gpt-6-luna";
 
 export async function POST(req: NextRequest) {
   const apiKey = process.env.API_KEY;
@@ -25,7 +25,11 @@ export async function POST(req: NextRequest) {
   }
 
   const baseUrl = (process.env.BASE_URL || DEFAULT_BASE).replace(/\/$/, "");
-  const model = body.model || process.env.MODEL || DEFAULT_MODEL;
+  // Provider butuh prefix "dkey/" — auto-fix kalau user/localStorage masih pakai nama lama
+  let model = body.model || process.env.MODEL || DEFAULT_MODEL;
+  if (typeof model === "string" && model && !model.includes("/")) {
+    model = `dkey/${model}`;
+  }
   const stream = body.stream !== false;
 
   const upstreamBody = {

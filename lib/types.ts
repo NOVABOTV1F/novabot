@@ -39,7 +39,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   // API Key TIDAK disimpan di client. Key hanya di server (Vercel env API_KEY).
   apiKey: "",
   baseUrl: "https://dkey.my.id/v1",
-  model: "gpt-6-luna",
+  model: "dkey/gpt-6-luna",
   aiName: "sad_ai",
   systemPrompt:
     "You are sad_ai, a helpful, intelligent, friendly, and professional AI assistant. Respond naturally, accurately, and clearly. Support Indonesian and English. Explain complex topics in understandable language. Never fabricate tool results or claim a feature worked when it did not.",
